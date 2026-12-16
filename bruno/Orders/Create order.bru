@@ -1,0 +1,55 @@
+meta {
+  name: Create order
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/orders
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Idempotency-Key: {{idempotencyKey}}
+}
+
+body:json {
+  {
+    "items": [
+      {
+        "productId": "prod-4",
+        "title": "Logitech MX Master 3S",
+        "quantity": 1,
+        "price": 99
+      }
+    ],
+    "total": 99
+  }
+}
+
+script:pre-request {
+  // A new UUID per checkout attempt; "Create order (replay)" reuses it.
+  // (Bruno's script sandbox has no crypto module; Math.random is fine here.)
+  const uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+  bru.setVar("idempotencyKey", uuid);
+}
+
+script:post-response {
+  bru.setVar("orderId", res.body.id);
+}
+
+tests {
+  test("creates the order", function () {
+    expect(res.status).to.equal(201);
+    expect(res.body.status).to.equal("processing");
+    expect(res.headers["location"]).to.equal("/v1/orders/" + res.body.id);
+  });
+}

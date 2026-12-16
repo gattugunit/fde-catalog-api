@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:coverage
+
+  api-collection:
+    name: Build and run the Bruno collection
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      PORT: 4000
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+      COOKIE_SECURE: "false" # plain HTTP inside the runner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Start the built server
+        run: |
+          node dist/server.js &
+          for i in $(seq 1 30); do curl -sf localhost:4000/health/ready && exit 0; sleep 1; done
+          exit 1
+      - name: Run every request in bruno/ against it
+        working-directory: bruno
+        run: npx --yes @usebruno/cli@4 run --env local

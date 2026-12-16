@@ -1,0 +1,18 @@
+meta {
+  name: Get product
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v1/products/prod-2
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns the product", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.id).to.equal("prod-2");
+  });
+}

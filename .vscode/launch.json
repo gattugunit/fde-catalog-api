@@ -1,0 +1,30 @@
+{
+  // F5 in VS Code. Breakpoints work in the .ts files directly.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug API (tsx)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["tsx", "--env-file-if-exists=.env", "src/server.ts"],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Debug current test file",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vitest", "run", "${relativeFile}"],
+      "skipFiles": ["<node_internals>/**", "**/node_modules/**"],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Attach to running process",
+      "type": "node",
+      "request": "attach",
+      "port": 9229
+    }
+  ]
+}

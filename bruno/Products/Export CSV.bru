@@ -1,0 +1,26 @@
+meta {
+  name: Export CSV
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/v1/products?category=workspace
+  body: none
+  auth: none
+}
+
+params:query {
+  category: workspace
+}
+
+headers {
+  Accept: text/csv
+}
+
+tests {
+  test("negotiates CSV", function () {
+    expect(res.status).to.equal(200);
+    expect(res.headers["content-type"]).to.contain("text/csv");
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: List products (filtered, paged)
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/v1/products?category=audio&sort=price&dir=desc&page=1&pageSize=3
+  body: none
+  auth: none
+}
+
+params:query {
+  category: audio
+  sort: price
+  dir: desc
+  page: 1
+  pageSize: 3
+}
+
+tests {
+  test("returns one page with paging headers", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.length).to.equal(3);
+    expect(res.headers["x-total-count"]).to.equal("8");
+    expect(res.headers["link"]).to.contain('rel="next"');
+  });
+}

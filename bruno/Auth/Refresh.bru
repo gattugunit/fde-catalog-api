@@ -1,0 +1,26 @@
+meta {
+  name: Refresh
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/refresh
+  body: none
+  auth: none
+}
+
+docs {
+  Bruno keeps the fde_refresh cookie from Login in its cookie jar and sends it here.
+}
+
+script:post-response {
+  if (res.status === 200) bru.setVar("accessToken", res.body.accessToken);
+}
+
+tests {
+  test("rotates the session", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.accessToken).to.be.a("string");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Logout
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/v1/auth/logout
+  body: none
+  auth: none
+}
+
+tests {
+  test("signs out", function () {
+    expect(res.status).to.equal(204);
+  });
+}
