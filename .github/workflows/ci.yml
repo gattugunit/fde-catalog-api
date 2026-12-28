@@ -25,11 +25,6 @@ jobs:
   api-collection:
     name: Build and run the Bruno collection
     runs-on: ubuntu-latest
-    env:
-      NODE_ENV: production
-      PORT: 4000
-      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
-      COOKIE_SECURE: "false" # plain HTTP inside the runner
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,6 +34,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Start the built server
+        # Only here: NODE_ENV=production on the whole job would make npm ci
+        # skip devDependencies, and the build needs TypeScript
+        env:
+          NODE_ENV: production
+          PORT: 4000
+          JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+          COOKIE_SECURE: "false" # plain HTTP inside the runner
         run: |
           node dist/server.js &
           for i in $(seq 1 30); do curl -sf localhost:4000/health/ready && exit 0; sleep 1; done
